@@ -1,0 +1,24 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm test && npm run build
+      - run: npm install --no-save playwright-core
+      - name: Start SiYuan with the plugin
+        run: |
+          mkdir -p ws/data/plugins/automatio-siyuan
+          cp -r dist/. plugin.json icon.png README.md ws/data/plugins/automatio-siyuan/
+          docker run -d --name siyuan -p 6806:6806 -v "$PWD/ws:/siyuan/workspace" -e PUID=$(id -u) -e PGID=$(id -g) \
+            -e SIYUAN_ACCESS_AUTH_CODE_BYPASS=true b3log/siyuan --workspace=/siyuan/workspace/
+      - run: node e2e/run.mjs || { docker logs siyuan | tail -40; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pictures, path: e2e-out/*.png }
