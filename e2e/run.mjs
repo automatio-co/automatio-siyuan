@@ -27,6 +27,7 @@ console.log('SiYuan', conf.system.kernelVersion);
 await siyuan('/api/setting/setBazaar', { ...conf.bazaar, trust: true, petalDisabled: false });
 await siyuan('/api/petal/setPetalEnabled', { packageName: 'automatio-siyuan', enabled: true, frontend: 'browser-desktop' });
 const { notebook } = await siyuan('/api/notebook/createNotebook', { name: 'House' });
+await sleep(5_000);
 const docId = await siyuan('/api/filetree/createDocWithMd', { notebook: notebook.id, path: '/Heat pumps', markdown: 'Notes for the house.' });
 
 const browser = await chromium.launch({ channel: 'chrome' });
