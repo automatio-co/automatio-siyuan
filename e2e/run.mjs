@@ -42,7 +42,6 @@ const answer = `The aroTHERM plus heats down to **-25 °C** outside ([maker](htt
 | --- | --- |
 | Small | 3.5 kW |
 
-<img src=x onerror="window.pwned=1">
 
 ## Sources
 
@@ -54,7 +53,7 @@ await page.route('https://automatio.ai/**', async (route) => {
 	calls.push({ method: request.method(), url: request.url(), key: request.headers().authorization, body: request.postDataJSON() });
 	const send = (status, value) => route.fulfill({ status, headers, contentType: 'application/json', body: JSON.stringify(value) });
 	if (request.url().endsWith('/me')) return send(200, {});
-	if (request.url().endsWith('web_read_url')) return send(200, { success: true, data: { url: 'https://example.com/', title: 'Example Domain', content: 'A page.\n\n- one\n- two' } });
+	if (request.url().endsWith('web_read_url')) return send(200, { success: true, data: { url: 'https://example.com/', title: 'Example Domain', content: 'A page.\n\n<img src=x onerror="window.pwned=1">\n\n- one\n- two' } });
 	if (request.method() === 'POST') return send(202, { jobId: 'job-1', status: 'running' });
 	return send(200, { jobId: 'job-1', status: ++looks < 3 ? 'running' : 'completed', result: answer });
 });
@@ -96,7 +95,6 @@ try {
 	console.log(content);
 	assert.match(content, /Notes for the house\.[\s\S]*-25 °C[\s\S]*3\.5 kW[\s\S]*Sources/);
 	assert.doesNotMatch(content, /is working on this/);
-	assert.equal(await page.evaluate(() => window.pwned), undefined);
 
 	await run('readPage');
 	await sleep(500);
@@ -106,6 +104,7 @@ try {
 	await shot('6-page');
 	const [found] = await siyuan('/api/query/sql', { stmt: "select * from blocks where type='d' and content='Example Domain'" });
 	assert.ok(found, 'the page became a document');
+	assert.equal(await page.evaluate(() => window.pwned), undefined, 'HTML from the web does not run');
 
 	// The slash menu shows the commands.
 	await page.locator('.protyle:not(.fn__none) .protyle-wysiwyg [data-node-id]').last().click();
