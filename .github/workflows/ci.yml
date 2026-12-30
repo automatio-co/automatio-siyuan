@@ -17,7 +17,7 @@ jobs:
           mkdir -p ws/data/plugins/automatio-siyuan
           cp -r dist/. plugin.json icon.png README.md ws/data/plugins/automatio-siyuan/
           docker run -d --name siyuan -p 6806:6806 -v "$PWD/ws:/siyuan/workspace" -e PUID=$(id -u) -e PGID=$(id -g) \
-            -e SIYUAN_ACCESS_AUTH_CODE_BYPASS=true b3log/siyuan --workspace=/siyuan/workspace/
+            -e SIYUAN_ACCESS_AUTH_CODE_BYPASS=true b3log/siyuan serve --workspace=/siyuan/workspace/
       - run: node e2e/run.mjs || { docker logs siyuan | tail -40; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
