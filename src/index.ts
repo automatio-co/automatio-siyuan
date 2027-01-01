@@ -1,9 +1,10 @@
 import { Dialog, type IProtyle, Plugin, Setting, fetchSyncPost, getActiveEditor, getFrontend, openMobileFileById, openTab, showMessage } from 'siyuan';
 import {
 	AutomatioApi, KEYS_URL, LONGEST_TEXT, TaskKeeper, type WaitingTask,
-	messageOf, newTask, researchGoal, textGoal, toWebAddress, workingText,
+	messageOf, newTask, researchGoal, textGoal, toWebAddress, useLanguage, workingText,
 } from './core';
 import { makeInactive } from './safe';
+import { t } from './text';
 
 const SETTINGS = 'settings.json';
 const WAITING = 'waiting.json';
@@ -20,7 +21,7 @@ interface Question {
 /** One call to SiYuan itself. */
 async function siyuan<T>(path: string, body: object): Promise<T> {
 	const { code, msg, data } = await fetchSyncPost(path, body);
-	if (code !== 0) throw new Error(msg || 'SiYuan could not do this.');
+	if (code !== 0) throw new Error(msg || t('SiYuan could not do this.'));
 	return data as T;
 }
 
@@ -38,11 +39,12 @@ export default class AutomatioPlugin extends Plugin {
 	});
 
 	async onload(): Promise<void> {
+		useLanguage(window.siyuan?.config?.lang);
 		const commands: [string, string, (protyle?: IProtyle) => Promise<void>][] = [
-			['researchHere', 'Research a question into this document', (protyle) => this.research(protyle)],
-			['researchNew', 'Research a question into a new document', () => this.research()],
-			['readPage', 'Read a web page into a new document', () => this.readPage()],
-			['runWithSelection', 'Run a task with the selected text', (protyle) => this.runWithSelection(protyle)],
+			['researchHere', t('Research a question into this document'), (protyle) => this.research(protyle)],
+			['researchNew', t('Research a question into a new document'), () => this.research()],
+			['readPage', t('Read a web page into a new document'), () => this.readPage()],
+			['runWithSelection', t('Run a task with the selected text'), (protyle) => this.runWithSelection(protyle)],
 		];
 		for (const [langKey, langText, run] of commands) {
 			this.addCommand({
@@ -54,7 +56,7 @@ export default class AutomatioPlugin extends Plugin {
 		}
 		this.protyleSlash = commands.slice(0, 3).map(([id, label, run]) => ({
 			id,
-			filter: ['automatio', label.toLowerCase()],
+			filter: ['automatio', label.toLowerCase(), id.toLowerCase()],
 			html: `<div class="b3-list-item__first"><span class="b3-list-item__text">Automatio: ${label}</span></div>`,
 			callback: (protyle) => {
 				// Takes the typed slash command away.
@@ -66,7 +68,7 @@ export default class AutomatioPlugin extends Plugin {
 			const text = detail.range?.toString().trim();
 			if (!text) return;
 			detail.menu.addItem({
-				label: 'Automatio: Run a task with the selected text',
+				label: `Automatio: ${t('Run a task with the selected text')}`,
 				click: () => void this.safely(() => this.runWithSelection(detail.protyle, text)),
 			});
 		});
@@ -87,7 +89,7 @@ export default class AutomatioPlugin extends Plugin {
 		key.placeholder = 'aut_…';
 		const test = document.createElement('button');
 		test.className = 'b3-button b3-button--outline fn__flex-center fn__size200';
-		test.textContent = 'Test the key';
+		test.textContent = t('Test the key');
 		const save = async () => {
 			this.apiKey = key.value.trim();
 			await this.saveData(SETTINGS, { apiKey: this.apiKey });
@@ -96,20 +98,20 @@ export default class AutomatioPlugin extends Plugin {
 			void this.safely(async () => {
 				await save();
 				await this.api.testKey();
-				this.tell('The key works.');
+				this.tell(t('The key works.'));
 			}),
 		);
 		this.setting = new Setting({ confirmCallback: () => void this.safely(save) });
 		this.setting.addItem({
-			title: 'API key',
-			description: `Make a key at ${KEYS_URL}, with agent runs ticked for tasks and data tools ticked for reading pages. SiYuan keeps it with this plugin's data in your workspace, so it is part of your backups and of your sync.`,
+			title: t('API key'),
+			description: t('Make a key at {0}, with agent runs ticked for tasks and data tools ticked for reading pages. SiYuan keeps it with this plugin\'s data in your workspace, so it is part of your backups and of your sync.', KEYS_URL),
 			direction: 'row',
 			createActionElement: () => {
 				key.value = this.apiKey;
 				return key;
 			},
 		});
-		this.setting.addItem({ title: 'Test', description: 'Saves the key and asks Automatio whether it works. This uses no credits.', createActionElement: () => test });
+		this.setting.addItem({ title: t('Test'), description: t('Saves the key and asks Automatio whether it works. This uses no credits.'), createActionElement: () => test });
 	}
 
 	private tell(message: string, isProblem = false): void {
@@ -128,7 +130,7 @@ export default class AutomatioPlugin extends Plugin {
 
 	private hasKey(): boolean {
 		if (this.apiKey) return true;
-		this.tell('Add your API key in the settings of the Automatio plugin first.', true);
+		this.tell(t('Add your API key in the settings of the Automatio plugin first.'), true);
 		this.openSetting();
 		return false;
 	}
@@ -140,7 +142,7 @@ export default class AutomatioPlugin extends Plugin {
 			const dialog = new Dialog({
 				title,
 				width: getFrontend().includes('mobile') ? '92vw' : '520px',
-				content: '<div class="b3-dialog__content"></div><div class="b3-dialog__action"><button class="b3-button b3-button--cancel">Cancel</button><div class="fn__space"></div><button class="b3-button b3-button--text"></button></div>',
+				content: '<div class="b3-dialog__content"></div><div class="b3-dialog__action"><button class="b3-button b3-button--cancel"></button><div class="fn__space"></div><button class="b3-button b3-button--text"></button></div>',
 				destroyCallback: () => resolve(answer),
 			});
 			const content = dialog.element.querySelector('.b3-dialog__content') as HTMLElement;
@@ -157,6 +159,7 @@ export default class AutomatioPlugin extends Plugin {
 			if (field instanceof HTMLTextAreaElement) field.rows = 5;
 			content.append(field);
 			const [cancel, go] = Array.from(dialog.element.querySelectorAll<HTMLElement>('.b3-dialog__action button'));
+			cancel.textContent = t('Cancel');
 			go.textContent = button;
 			const submit = () => {
 				answer = field.value.trim() || undefined;
@@ -181,9 +184,9 @@ export default class AutomatioPlugin extends Plugin {
 	private async research(protyle?: IProtyle): Promise<void> {
 		if (!this.hasKey()) return;
 		const question = await this.ask({
-			title: protyle ? 'Research into this document' : 'Research into a new document',
-			placeholder: 'Which heat pumps still work well at -25 °C?',
-			button: 'Research',
+			title: t(protyle ? 'Research into this document' : 'Research into a new document'),
+			placeholder: t('Which heat pumps still work well at -25 °C?'),
+			button: t('Research'),
 			value: protyle ? String(window.getSelection() ?? '').trim() : '',
 		});
 		if (question) await this.start(question, researchGoal(question), protyle);
@@ -191,13 +194,13 @@ export default class AutomatioPlugin extends Plugin {
 
 	private async runWithSelection(protyle?: IProtyle, text = String(window.getSelection() ?? '').trim()): Promise<void> {
 		if (!this.hasKey()) return;
-		if (!protyle || !text) return this.tell('Select some text in a document first.');
-		if (text.length > LONGEST_TEXT) return this.tell(`Select less text: at most ${LONGEST_TEXT} characters fit in one task.`, true);
+		if (!protyle || !text) return this.tell(t('Select some text in a document first.'));
+		if (text.length > LONGEST_TEXT) return this.tell(t('Select less text: at most {0} characters fit in one task.', LONGEST_TEXT), true);
 		const instructions = await this.ask({
-			title: 'Run a task with the selected text',
-			note: `The selected text (${text.length} characters) is sent to Automatio with your instructions.`,
-			placeholder: 'Check every price in this list and make a table with links',
-			button: 'Run task',
+			title: t('Run a task with the selected text'),
+			note: t('The selected text ({0} characters) is sent to Automatio with your instructions.', text.length),
+			placeholder: t('Check every price in this list and make a table with links'),
+			button: t('Run task'),
 		});
 		if (instructions) await this.start(instructions, textGoal(instructions, text), protyle);
 	}
@@ -233,11 +236,11 @@ export default class AutomatioPlugin extends Plugin {
 
 	private async readPage(): Promise<void> {
 		if (!this.hasKey()) return;
-		const typed = await this.ask({ title: 'Read a web page into a new document', placeholder: 'https://example.com/article', button: 'Read page', isShort: true });
+		const typed = await this.ask({ title: t('Read a web page into a new document'), placeholder: 'https://example.com/article', button: t('Read page'), isShort: true });
 		if (!typed) return;
 		const url = toWebAddress(typed);
-		if (!url) return this.tell('Enter a web address, for example example.com/article.', true);
-		this.tell('Reading the page');
+		if (!url) return this.tell(t('Enter a web address, for example example.com/article.'), true);
+		this.tell(t('Reading the page'));
 		const page = await this.api.readPage(url);
 		const id = await this.createDocument(
 			await this.firstNotebook(),
@@ -253,7 +256,7 @@ export default class AutomatioPlugin extends Plugin {
 		if (current) return current;
 		const { notebooks } = await siyuan<{ notebooks: { id: string; closed: boolean }[] }>('/api/notebook/lsNotebooks', {});
 		const open = notebooks.find(({ closed }) => !closed);
-		if (!open) throw new Error('Open a notebook first.');
+		if (!open) throw new Error(t('Open a notebook first.'));
 		return open.id;
 	}
 

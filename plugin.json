@@ -2,14 +2,20 @@
   "name": "automatio-siyuan",
   "author": "Automatio",
   "url": "https://github.com/automatio-co/automatio-siyuan",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minAppVersion": "3.3.0",
   "backends": ["all"],
   "frontends": ["all"],
   "disabledInPublish": true,
   "displayName": { "default": "Automatio" },
-  "description": { "default": "Research a question into your document with sources, save web pages, and give selected text to an AI agent with instructions in plain words" },
-  "readme": { "default": "README.md" },
+  "description": {
+    "default": "Research a question into your document with sources, save web pages, and give selected text to an AI agent with instructions in plain words",
+    "zh-CN": "研究一个问题并把带来源的答案写入文档，保存网页，用自然语言让 AI 智能体处理选中的文字"
+  },
+  "readme": {
+    "default": "README.md",
+    "zh-CN": "README.zh-CN.md"
+  },
   "icon": "icon.png",
   "preview": "preview.png",
   "keywords": ["ai", "agent", "research", "web", "automatio"]

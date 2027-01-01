@@ -1,5 +1,7 @@
 # Automatio for SiYuan
 
+[中文](README.zh-CN.md)
+
 [Automatio](https://automatio.ai) is an AI agent for automation, coding and research. You describe a job in plain words; the agent opens a browser, does research, writes and runs code, and brings back the finished result. This plugin puts that result in your documents.
 
 ![An answer with its sources in a document](https://raw.githubusercontent.com/automatio-co/automatio-siyuan/main/preview.png)
@@ -41,8 +43,8 @@ A task takes from ten seconds to many minutes. Until it is done, one line stands
 
 ## Help
 
-Write to [support@automatio.ai](mailto:support@automatio.ai) or open an issue here. The API is described at [automatio.ai/api-docs](https://automatio.ai/api-docs).
+Write to [support@automatio.ai](mailto:support@automatio.ai) or open an issue here. The API is described at [automatio.ai/api-docs](https://automatio.ai/api-docs). The plugin speaks English and Simplified Chinese; messages from automatio.ai itself are in English.
 
 ## Development
 
-`npm ci`, `npm test`, `npm run build`. On every push, GitHub Actions goes through the commands in the real SiYuan (its Docker image) with a stand-in for the Automatio API (`e2e/`).
+`npm ci`, `npm test`, `npm run build`. On every push, GitHub Actions goes through the commands in the real SiYuan (its Docker image), in English and in Chinese, with a stand-in for the Automatio API (`e2e/`).

@@ -1,14 +1,14 @@
 {
   "name": "automatio-siyuan",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "The Automatio plugin for SiYuan.",
   "author": "Automatio",
   "license": "MIT",
   "private": true,
   "scripts": {
     "build": "tsc --noEmit && esbuild src/index.ts --bundle --format=cjs --external:siyuan --target=es2020 --outfile=dist/index.js",
-    "test": "esbuild src/core.ts src/safe.ts --format=cjs --outdir=dist-test --out-extension:.js=.cjs && node --test test/*.cjs",
-    "package": "npm run build && cp plugin.json icon.png preview.png README.md LICENSE dist/ && cd dist && rm -f ../package.zip && zip -qr ../package.zip ."
+    "test": "esbuild src/core.ts src/safe.ts --bundle --format=cjs --outdir=dist-test --out-extension:.js=.cjs && node --test test/*.cjs",
+    "package": "npm run build && cp plugin.json icon.png preview.png README.md README.zh-CN.md LICENSE dist/ && cd dist && rm -f ../package.zip && zip -qr ../package.zip ."
   },
   "devDependencies": { "esbuild": "^0.25.0", "siyuan": "^1.3.1", "typescript": "^5.9.3" }
 }

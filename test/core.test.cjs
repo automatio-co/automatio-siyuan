@@ -1,7 +1,7 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
 const http = require('node:http');
-const { AutomatioApi, TaskKeeper, newTask, researchGoal, resultText, toWebAddress, workingText } = require('../dist-test/core.cjs');
+const { AutomatioApi, TaskKeeper, newTask, researchGoal, resultText, toWebAddress, useLanguage, workingText } = require('../dist-test/core.cjs');
 
 let server;
 let api;
@@ -78,4 +78,23 @@ test('web addresses', () => {
 	assert.equal(toWebAddress('example.com/a'), 'https://example.com/a');
 	for (const text of ['', 'two words', 'javascript:alert(1)', 'localhost']) assert.equal(toWebAddress(text), undefined);
 	assert.equal(workingText(newTask('a *b* <c>\nd', '', '')), 'Automatio is working on this: a b c');
+});
+
+test('the texts follow the language of SiYuan', async () => {
+	try {
+		for (const language of ['zh-CN', 'zh_CN']) {
+			useLanguage(language);
+			assert.equal(workingText(newTask('热泵 $& {0}', 'goal', 'n')), 'Automatio 正在处理：热泵 $& {0}');
+			assert.match(researchGoal('问题'), /"## 来源"/);
+			assert.match(resultText({ jobId: 'j', status: 'failed' }), /^任务失败。 \[在 Automatio 中打开任务\]/);
+		}
+		const { log, keeper } = run([[402, { error: 'No credits left' }]]);
+		await keeper.add(newTask('Q', 'Q', 'n'));
+		assert.deepEqual(log.told, ['任务未能开始。No credits left']);
+	} finally {
+		useLanguage('en');
+	}
+	assert.match(workingText(newTask('Q', 'Q', 'n')), /^Automatio is working on this: Q$/);
+	useLanguage(undefined);
+	assert.match(researchGoal('Q'), /"## Sources"/);
 });

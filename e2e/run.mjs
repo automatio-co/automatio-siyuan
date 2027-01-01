@@ -4,6 +4,9 @@ import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 
 const BASE = 'http://127.0.0.1:6806';
+// The language SiYuan was started in, as its command line names it.
+const isChinese = process.env.SIYUAN_LANG === 'zh_CN';
+const say = (english, chinese) => (isChinese ? chinese : english);
 mkdirSync('e2e-out', { recursive: true });
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const siyuan = async (path, body = {}) => {
@@ -23,7 +26,8 @@ for (let tries = 0; ; tries++) {
 }
 await sleep(3_000);
 const { conf } = await siyuan('/api/system/getConf');
-console.log('SiYuan', conf.system.kernelVersion);
+console.log('SiYuan', conf.system.kernelVersion, conf.lang);
+assert.equal(conf.lang.startsWith('zh'), isChinese);
 await siyuan('/api/setting/setBazaar', { ...conf.bazaar, trust: true, petalDisabled: false });
 await siyuan('/api/petal/setPetalEnabled', { packageName: 'automatio-siyuan', enabled: true, frontend: 'browser-desktop' });
 const { notebook } = await siyuan('/api/notebook/createNotebook', { name: 'House' });
@@ -74,9 +78,10 @@ try {
 	await sleep(1_000);
 	await page.locator('.b3-dialog input[type=password]').fill('test-key');
 	await shot('2-settings');
-	await page.getByRole('button', { name: 'Test the key' }).click();
+	await page.getByRole('button', { name: say('Test the key', '测试密钥') }).click();
 	await sleep(1_000);
 	assert.equal(calls[0].key, 'Bearer test-key');
+	assert.ok(await page.getByText(say('The key works.', '密钥可用。')).first().isVisible());
 	await page.locator('.b3-dialog__action .b3-button--text').last().click();
 	await sleep(500);
 
@@ -88,13 +93,13 @@ try {
 	await page.locator('.b3-dialog__action .b3-button--text').last().click();
 	await sleep(2_500);
 	await shot('4-working');
-	assert.match((await siyuan('/api/export/exportMdContent', { id: docId })).content, /Automatio is working on this/);
+	assert.match((await siyuan('/api/export/exportMdContent', { id: docId })).content, say(/Automatio is working on this/, /Automatio 正在处理/));
 	await sleep(12_000);
 	await shot('5-result');
 	const { content } = await siyuan('/api/export/exportMdContent', { id: docId });
 	console.log(content);
 	assert.match(content, /Notes for the house\.[\s\S]*-25 °C[\s\S]*3\.5 kW[\s\S]*Sources/);
-	assert.doesNotMatch(content, /is working on this/);
+	assert.doesNotMatch(content, /is working on this|正在处理/);
 
 	await run('readPage');
 	await sleep(500);
@@ -113,7 +118,7 @@ try {
 	await page.keyboard.type('/automatio', { delay: 60 });
 	await sleep(1_000);
 	await shot('7-slash');
-	assert.ok(await page.getByText('Automatio: Research a question into this document').first().isVisible());
+	assert.ok(await page.getByText(say('Automatio: Research a question into this document', 'Automatio: 研究一个问题，结果写入当前文档')).first().isVisible());
 	console.log('ALL STEPS PASSED');
 } catch (error) {
 	failed = true;

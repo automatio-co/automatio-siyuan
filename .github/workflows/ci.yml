@@ -6,6 +6,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [en_US, zh_CN]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,10 +19,11 @@ jobs:
       - name: Start SiYuan with the plugin
         run: |
           mkdir -p ws/data/plugins/automatio-siyuan
-          cp -r dist/. plugin.json icon.png README.md ws/data/plugins/automatio-siyuan/
+          cp -r dist/. plugin.json icon.png README.md README.zh-CN.md ws/data/plugins/automatio-siyuan/
           docker run -d --name siyuan -p 6806:6806 -v "$PWD/ws:/siyuan/workspace" -e PUID=$(id -u) -e PGID=$(id -g) \
-            -e SIYUAN_ACCESS_AUTH_CODE_BYPASS=true b3log/siyuan serve --workspace=/siyuan/workspace/
-      - run: node e2e/run.mjs || { docker logs siyuan | tail -40; exit 1; }
+            -e SIYUAN_ACCESS_AUTH_CODE_BYPASS=true b3log/siyuan serve --workspace=/siyuan/workspace/ --lang=${{ matrix.lang }}
+      - env: { SIYUAN_LANG: '${{ matrix.lang }}' }
+        run: node e2e/run.mjs || { docker logs siyuan | tail -40; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: pictures, path: e2e-out/*.png }
+        with: { name: 'pictures-${{ matrix.lang }}', path: e2e-out/*.png }
