@@ -4,7 +4,7 @@
 
 [Automatio](https://automatio.ai) 是一个用于自动化、编程和研究的 AI 智能体。你用自然语言描述一项工作，它会打开浏览器、查找资料、编写并运行代码，然后交回完成的结果。这个插件把结果写进你的思源文档。
 
-![文档中带来源的答案](https://raw.githubusercontent.com/automatio-co/automatio-siyuan/main/preview.png)
+![文档中带来源的答案](https://raw.githubusercontent.com/automatio-co/automatio-siyuan/main/preview.zh-CN.png)
 
 ## 需要什么
 
