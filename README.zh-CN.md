@@ -43,4 +43,6 @@
 
 ## 帮助
 
+欢迎在 issue 中指正译文。
+
 请写信至 [support@automatio.ai](mailto:support@automatio.ai)，或在本仓库提交 issue。API 文档见 [automatio.ai/api-docs](https://automatio.ai/api-docs)。Automatio 的网页和错误信息为英文。

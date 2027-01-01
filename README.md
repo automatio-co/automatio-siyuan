@@ -43,6 +43,8 @@ A task takes from ten seconds to many minutes. Until it is done, one line stands
 
 ## Help
 
+The plugin speaks English and Simplified Chinese. Translation: corrections welcome, as an issue here.
+
 Write to [support@automatio.ai](mailto:support@automatio.ai) or open an issue here. The API is described at [automatio.ai/api-docs](https://automatio.ai/api-docs). The plugin speaks English and Simplified Chinese; messages from automatio.ai itself are in English.
 
 ## Development
