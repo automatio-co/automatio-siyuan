@@ -30,9 +30,9 @@ console.log('SiYuan', conf.system.kernelVersion, conf.lang);
 assert.equal(conf.lang.startsWith('zh'), isChinese);
 await siyuan('/api/setting/setBazaar', { ...conf.bazaar, trust: true, petalDisabled: false });
 await siyuan('/api/petal/setPetalEnabled', { packageName: 'automatio-siyuan', enabled: true, frontend: 'browser-desktop' });
-const { notebook } = await siyuan('/api/notebook/createNotebook', { name: 'House' });
+const { notebook } = await siyuan('/api/notebook/createNotebook', { name: say('House', '家') });
 await sleep(5_000);
-const docId = await siyuan('/api/filetree/createDocWithMd', { notebook: notebook.id, path: '/Heat pumps', markdown: 'Notes for the house.' });
+const docId = await siyuan('/api/filetree/createDocWithMd', { notebook: notebook.id, path: say('/Heat pumps', '/热泵'), markdown: say('Notes for the house.', '关于家里供暖的笔记。') });
 
 const browser = await chromium.launch({ channel: 'chrome' });
 const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
@@ -40,7 +40,7 @@ page.on('console', (line) => line.type() === 'error' && console.log('console:', 
 page.on('pageerror', (error) => console.log('page error:', error.message));
 const calls = [];
 let looks = 0;
-const answer = `The aroTHERM plus heats down to **-25 °C** outside ([maker](https://example.com/manual)).
+const answer = say(`The aroTHERM plus heats down to **-25 °C** outside ([maker](https://example.com/manual)).
 
 | Model | Output |
 | --- | --- |
@@ -49,7 +49,16 @@ const answer = `The aroTHERM plus heats down to **-25 °C** outside ([maker](htt
 
 ## Sources
 
-- [Manual](https://example.com/manual)`;
+- [Manual](https://example.com/manual)`, `aroTHERM plus 在室外温度低至 **-25 °C** 时仍能供暖（[厂商](https://example.com/manual)）。
+
+| 型号 | 功率 |
+| --- | --- |
+| 小型 | 3.5 kW |
+
+
+## 来源
+
+- [说明书](https://example.com/manual)`);
 await page.route('https://automatio.ai/**', async (route) => {
 	const request = route.request();
 	const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
@@ -88,7 +97,7 @@ try {
 	await page.locator('.protyle-wysiwyg [data-node-id]').first().click();
 	await run('researchHere');
 	await sleep(500);
-	await page.locator('.b3-dialog textarea').fill('How cold can it get outside for a Vaillant aroTHERM plus?');
+	await page.locator('.b3-dialog textarea').fill(say('How cold can it get outside for a Vaillant aroTHERM plus?', 'Vaillant aroTHERM plus 在室外多冷时还能供暖？'));
 	await shot('3-question');
 	await page.locator('.b3-dialog__action .b3-button--text').last().click();
 	await sleep(2_500);
@@ -98,7 +107,7 @@ try {
 	await shot('5-result');
 	const { content } = await siyuan('/api/export/exportMdContent', { id: docId });
 	console.log(content);
-	assert.match(content, /Notes for the house\.[\s\S]*-25 °C[\s\S]*3\.5 kW[\s\S]*Sources/);
+	assert.match(content, say(/Notes for the house\.[\s\S]*-25 °C[\s\S]*3\.5 kW[\s\S]*Sources/, /关于家里供暖的笔记。[\s\S]*-25 °C[\s\S]*3\.5 kW[\s\S]*来源/));
 	assert.doesNotMatch(content, /is working on this|正在处理/);
 
 	await run('readPage');
