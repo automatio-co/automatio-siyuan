@@ -2,7 +2,7 @@
   "name": "automatio-siyuan",
   "author": "Automatio",
   "url": "https://github.com/automatio-co/automatio-siyuan",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "minAppVersion": "3.3.0",
   "backends": ["all"],
   "frontends": ["all"],
